@@ -13,7 +13,9 @@ test("AI asks for age first, streams a reply as plain text, and sends no identit
   await seed(page);
   await page.goto("/en/ai");
   await expect(page.getByText("You're talking to an AI, not a person.")).toBeVisible();
-  await expect(page.getByText("sent to Anthropic (Claude)")).toBeVisible();
+  // The company is named in the terms, one click away.
+  await expect(page.locator(".chat .notice")).not.toContainText("Anthropic");
+  await expect(page.locator(".chat .notice").getByRole("link", { name: "Terms" })).toHaveAttribute("href", "/en/legal/terms");
   await page.getByRole("textbox").fill("TEST-ONE How do I say hello?");
   await page.keyboard.press("Enter");
   await page.getByRole("button", { name: "16 or older" }).click();
@@ -29,6 +31,21 @@ test("AI asks for age first, streams a reply as plain text, and sends no identit
   await page.getByRole("dialog").getByRole("button", { name: "Close" }).click();
   await page.getByRole("button", { name: "Clear conversation" }).click();
   await expect(page.locator(".turn")).toHaveCount(0);
+});
+
+test("AI says a phrase aloud when asked, and hides its marks", async ({ page }) => {
+  await seed(page, { age: "adult" });
+  const spoken: string[] = [];
+  page.on("request", (r) => { if (r.url().endsWith("/api/voice/tts") && r.method() === "POST") { const b = r.postDataJSON() as { lang: string; text: string }; spoken.push(`${b.lang}:${b.text}`); } });
+  await page.goto("/en/ai");
+  await page.getByRole("textbox").fill("TEST-SAY how is it pronounced?");
+  await page.keyboard.press("Enter");
+  await expect(page.locator(".turn.assistant p").first()).toHaveText("Say Hola to a friend.");
+  await expect.poll(() => spoken).toEqual(["en:Say", "es:Hola", "en:to a friend."]);
+  await page.getByRole("button", { name: "Listen: Hola" }).click();
+  await expect.poll(() => spoken.at(-1)).toBe("es:Hola");
+  await page.goto("/en/legal/terms");
+  await expect(page.getByText("runs on a language model from Anthropic (Claude)")).toBeVisible();
 });
 
 test("AI refusals, failures and stopping are handled", async ({ page }) => {

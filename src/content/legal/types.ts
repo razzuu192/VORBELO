@@ -10,4 +10,4 @@ export type LegalDoc = (typeof LEGAL_DOCS)[number];
 export type LegalTexts = Record<LegalDoc, string>;
 
 /** Date of the last change to any document. Update it with the text. */
-export const LEGAL_UPDATED = "2026-12-22";
+export const LEGAL_UPDATED = "2026-12-24";

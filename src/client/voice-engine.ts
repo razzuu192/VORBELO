@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from "react";
 import { getPhrase, type ConceptId } from "@/core/content";
 import { getLanguage, resolveVoice, type LangCode } from "@/core/languages";
+import { speechChunks } from "@/core/reply";
 import { pickVoice, STYLE_IDS, voicesFor, type StyleId } from "@/core/voices";
 import { encodeWav, MAX_SECONDS, SAMPLE_RATE } from "@/core/wav";
 import type { Transcript } from "@/server/voice/types";
@@ -17,8 +18,11 @@ import { prefsStore } from "./store";
 // ---------------------------------------------------------------- Speaking
 
 let stopCurrent: (() => void) | null = null;
+/** Changes whenever speech is stopped, so a longer reading knows not to go on. */
+let reading = 0;
 
 export function stopSpeaking() {
+  reading++;
   stopCurrent?.();
   stopCurrent = null;
 }
@@ -61,8 +65,10 @@ function speakOnDevice(text: string, lang: LangCode, slow: boolean, offline = fa
     u.lang = picked.voice.lang;
     u.pitch = picked.pitch;
     u.rate = slow ? 0.6 : 0.95;
-    const silent = () => { if (speaking === u) setSpeaking(null); };
-    u.onstart = () => setSpeaking(u);
+    // Online voices sometimes never answer. Then say so instead of staying silent.
+    const waiting = setTimeout(() => { speechSynthesis.cancel(); reject(new Error("silent")); }, 8000);
+    const silent = () => { clearTimeout(waiting); if (speaking === u) setSpeaking(null); };
+    u.onstart = () => { clearTimeout(waiting); setSpeaking(u); };
     u.onend = () => { silent(); resolve(); };
     u.onerror = (e) => (silent(), e.error === "interrupted" || e.error === "canceled" ? resolve() : reject(new Error(e.error)));
     stopCurrent = () => speechSynthesis.cancel();
@@ -96,9 +102,30 @@ export async function speakPhrase(id: ConceptId, lang: LangCode, { slow = false,
   return speakOnDevice(getPhrase(lang, id).text, lang, slow);
 }
 
-/** Reads any text, such as an explanation or an AI reply. */
-export async function speakText(text: string, lang: LangCode, { slow = false, server = false } = {}): Promise<void> {
+/** Reads any text, such as an explanation. */
+export async function speakText(text: string, lang: LangCode, options: { slow?: boolean; server?: boolean } = {}): Promise<void> {
   stopSpeaking();
+  return say(text, lang, options);
+}
+
+/** Reads text in several languages, each with its own voice. Fails only if nothing could be heard. */
+export async function speakParts(parts: readonly { text: string; lang: LangCode; offline?: boolean }[], server: boolean): Promise<void> {
+  stopSpeaking();
+  const mine = reading;
+  let heard = false, failure: unknown;
+  for (const { text, lang, offline } of parts) {
+    try {
+      for (const chunk of speechChunks(text, server ? 1000 : 180)) {
+        if (reading !== mine) return;
+        await say(chunk, lang, { server, offline });
+        heard = true;
+      }
+    } catch (error) { failure = error; }
+  }
+  if (failure && !heard) throw failure;
+}
+
+async function say(text: string, lang: LangCode, { slow = false, server = false, offline = true }: { slow?: boolean; server?: boolean; offline?: boolean }): Promise<void> {
   if (server && prefsStore.get().age === "adult") {
     let cancelled = false;
     stopCurrent = () => { cancelled = true; };
@@ -107,7 +134,7 @@ export async function speakText(text: string, lang: LangCode, { slow = false, se
     if (cancelled) return;
     return playUrl(URL.createObjectURL(blob), true);
   }
-  return speakOnDevice(text, lang, slow, true);
+  return speakOnDevice(text, lang, slow, offline);
 }
 
 // --------------------------------------------------------------- Listening

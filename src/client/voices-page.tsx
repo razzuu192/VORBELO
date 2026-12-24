@@ -3,13 +3,12 @@
 import { Shuffle, Volume2 } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
-import type { LangCode } from "@/core/languages";
+import { LANG_CODES, type LangCode } from "@/core/languages";
 import { genderOf, voicesFor, type StyleId } from "@/core/voices";
 import { useApp, useLanguageName } from "./app-context";
 import { Mascot } from "./playful";
 import { setPrefs, useHydrated, usePrefs, useProgress, type Prefs } from "./store";
-import { useCanSpeak } from "./voice";
-import { deviceVoices, speakPhrase, useDeviceVoices } from "./voice-engine";
+import { canSpeakOnDevice, deviceVoices, speakPhrase, useDeviceVoices } from "./voice-engine";
 
 const GROUPS = { female: ["femaleHigh", "female", "femaleLow"], male: ["maleHigh", "male", "maleLow"] } as const satisfies Record<string, readonly StyleId[]>;
 const LEVELS = ["high", "medium", "low"] as const;
@@ -25,9 +24,13 @@ export function VoicesPage() {
   const prefs = usePrefs();
   const { course } = useProgress();
   const locale = useLocale() as LangCode;
-  const lang = course.lang ?? locale;
-  const can = useCanSpeak(lang);
+  const settings = useTranslations("settings");
   const ready = useDeviceVoices();
+  const wanted = course.lang ?? locale;
+  const speakable = (l: LangCode) => caps.voice || (ready && canSpeakOnDevice(l));
+  // Some browsers have only a few languages. An example in another one still lets people choose by ear.
+  const lang = [wanted, locale, "en" as const, ...LANG_CODES].find(speakable) ?? wanted;
+  const can = prefs.audio && speakable(lang);
   const [failed, setFailed] = useState(false);
   if (!hydrated) return <p className="loading" role="status">{common("loading")}</p>;
 
@@ -63,9 +66,10 @@ export function VoicesPage() {
           <button type="button" className="btn small" disabled={!can} onClick={hear}><Volume2 aria-hidden />{t("again")}</button>
         </div>
       </header>
+      {!prefs.audio && <label className="check"><input type="checkbox" checked={false} onChange={() => setPrefs({ audio: true })} />{settings("voiceOn")}</label>}
+      {prefs.audio && (course.lang || !can) && !speakable(wanted) &&<p className="notice">{voice("noVoice", { language: name(wanted) })} {t("browser")}</p>}
       <p className="hint">{t("example", { language: name(lang) })}</p>
       <p role="status">{failed ? common("error") : ""}</p>
-      {!can && prefs.audio && <p className="hint">{voice("noVoice", { language: name(lang) })}</p>}
 
       {(["female", "male"] as const).map((g) => (
         <fieldset key={g} className="voice-group">

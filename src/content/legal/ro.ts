@@ -24,6 +24,7 @@ Putem limita sau închide un cont care încalcă grav sau repetat aceste reguli.
 
 ## Vorbelo AI și scorurile de pronunție
 Răspunsurile Vorbelo AI și scorurile de pronunție sunt generate automat și pot fi greșite. Nu te baza pe ele pentru lucruri importante, cum ar fi texte juridice, medicale sau oficiale. Vezi Nota de transparență privind AI.
+Vorbelo AI folosește un model lingvistic de la {{ai}}. Mesajele tale și lecția la care ești sunt trimise acestei companii ca să producă răspunsul. Numele, adresa de e-mail și contul tău nu sunt trimise.
 
 ## Textele tale și conținutul nostru
 Ce scrii rămâne al tău. Folosim textele doar ca să îți dăm răspunsul cerut, așa cum descrie Politica de confidențialitate. Lecțiile, designul și codul Vorbelo ne aparțin sau sunt folosite sub licență. Poți folosi lecțiile pentru învățarea ta și la clasă.

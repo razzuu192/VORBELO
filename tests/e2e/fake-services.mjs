@@ -21,7 +21,7 @@ function claude(body) {
     return Response.json({ type: "error", error: { type: "invalid_request_error", message: "secret detail" } }, { status: 400 });
   }
   const refused = question.includes("TEST-REFUSE");
-  const pieces = refused ? [] : question.includes("TEST-SLOW") ? Array.from({ length: 200 }, (_, i) => `word${i} `) : ["Test ", "reply: ", "<b>¡hola!</b>"];
+  const pieces = refused ? [] : question.includes("TEST-SLOW") ? Array.from({ length: 200 }, (_, i) => `word${i} `) : question.includes("TEST-SAY") ? ["<spe", "ak/>Say <e", "s>Hola</es> to a friend."] : ["Test ", "reply: ", "<b>¡hola!</b>"];
   const encoder = new TextEncoder();
   const stream = new ReadableStream({
     async start(c) {

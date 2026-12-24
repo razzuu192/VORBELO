@@ -295,6 +295,9 @@ button.tile:disabled { color: transparent; background: var(--sunken); border-col
 .turn { max-inline-size: 90%; }
 .turn h3 { font: 550 0.875rem var(--font-body); color: var(--ink-2); margin-block-end: var(--s1); }
 .turn p { white-space: pre-wrap; margin-block-end: var(--s2); }
+.say { display: inline; padding: 0; border: 0; background: none; font: inherit; font-weight: 600; color: var(--link); text-align: start; white-space: inherit; cursor: pointer; }
+.say:hover { text-decoration: underline; }
+.say svg { inline-size: 1em; block-size: 1em; margin-inline-start: 0.25em; vertical-align: -0.125em; }
 .turn.user { justify-self: end; background: var(--primary-soft); padding: var(--s3) var(--s4); border-radius: var(--r2); }
 .turn.user p { margin: 0; }
 .suggestions { display: flex; flex-wrap: wrap; gap: var(--s2); margin-block-end: var(--s4); }
@@ -342,6 +345,7 @@ button.tile:disabled { color: transparent; background: var(--sunken); border-col
 .voices-head { display: flex; align-items: center; gap: var(--s5); margin-block-end: var(--s4); }
 .voices-head .mascot { inline-size: 7rem; block-size: 7rem; margin-inline-start: var(--s3); }
 .voices-head p { margin-block: 0 var(--s3); }
+.voices .notice { padding: var(--s3) var(--s4); border-radius: var(--r1); background: var(--try-soft); color: var(--try); font-weight: 600; }
 .voice-group { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s3); margin: 0 0 var(--s4); padding: 0; border: 0; min-inline-size: 0; }
 .voice-group legend { padding: 0; margin-block-end: var(--s2); font-weight: 700; font-size: 1.25rem; }
 .voice { position: relative; display: grid; justify-items: center; gap: var(--s2); padding: var(--s4) var(--s2); border: 1.5px solid var(--line); border-radius: var(--r2); background: var(--surface); font-weight: 600; text-align: center; cursor: pointer; }

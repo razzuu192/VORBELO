@@ -24,6 +24,7 @@ We may limit or close an account that seriously or repeatedly breaks these rules
 
 ## Vorbelo AI and voice scores
 Answers from Vorbelo AI and pronunciation scores are produced automatically and can be wrong. Do not rely on them for anything important, such as legal, medical or official texts. See the AI Transparency Notice.
+Vorbelo AI runs on a language model from {{ai}}. Your messages and the lesson you are on are sent to that company to produce the answer. Your name, email address and account are not.
 
 ## Your texts and our content
 What you write stays yours. We use it only to give you the answer you asked for, as described in the Privacy Policy. The lessons, design and code of Vorbelo belong to us or are used under licence. You may use the lessons for your own learning and in a classroom.

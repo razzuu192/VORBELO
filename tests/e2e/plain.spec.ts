@@ -219,6 +219,29 @@ test.describe("settings", () => {
     expect(await last()).toEqual({ voice: "Microsoft Helena - Spanish (Spain)", pitch: 1 });
   });
 
+  test("a missing language is explained, and a voice can still be heard", async ({ page }) => {
+    await seed(page, { lang: "ja" });
+    await page.addInitScript(() => {
+      const w = window as unknown as { said: string[]; SpeechSynthesisUtterance: unknown };
+      w.said = [];
+      const zira = { name: "Microsoft Zira", lang: "en-US", localService: true, voiceURI: "zira", default: true };
+      speechSynthesis.getVoices = () => [zira];
+      w.SpeechSynthesisUtterance = class { constructor(public text: string) {} };
+      speechSynthesis.speak = (u) => { w.said.push(u.text); };
+    });
+    const said = () => page.evaluate(() => (window as unknown as { said: string[] }).said);
+    await page.goto("/en/voices");
+    await expect(page.locator(".notice")).toContainText("no Japanese voice");
+    await page.getByRole("group", { name: "Female voice" }).getByLabel("High").check({ force: true });
+    expect(await said()).toEqual(["I like coffee."]);
+    await page.goto("/en/settings");
+    await page.getByLabel("Use audio in lessons").uncheck();
+    await page.goto("/en/voices");
+    await page.getByLabel("Use audio in lessons").click();
+    await page.getByRole("button", { name: "Hear it again" }).click();
+    expect(await said()).toEqual(["I like coffee."]);
+  });
+
   test("damaged stored data does not break the app", async ({ page }) => {
     await page.addInitScript(() => { localStorage.setItem("lingua:progress", "{oops"); localStorage.setItem("lingua:prefs", '{"theme":7}'); });
     await page.goto("/en/progress");
@@ -247,7 +270,7 @@ test.describe("pages", () => {
     await seed(page);
     await page.goto("/ro");
     await page.getByRole("link", { name: "Vezi toate videoclipurile" }).click();
-    await expect(page.locator("video")).toHaveCount(10);
+    await expect(page.locator("video")).toHaveCount(12);
     const broken = await page.evaluate(async () => {
       const urls = [...document.querySelectorAll("video")].flatMap((v) => [v.src, v.poster]);
       return (await Promise.all(urls.map(async (u) => ((await fetch(u, { method: "HEAD" })).ok ? "" : u)))).filter(Boolean);

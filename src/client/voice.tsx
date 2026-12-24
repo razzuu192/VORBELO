@@ -9,7 +9,7 @@ import type { Transcript } from "@/server/voice/types";
 import { Link } from "@/i18n/navigation";
 import { useApp, useLanguageName, useListening } from "./app-context";
 import { usePrefs } from "./store";
-import { canSpeakOnDevice, onDeviceVoices, recognizeInBrowser, record, speakPhrase, speakText, stopSpeaking, VoiceError, type MicError, type Recording } from "./voice-engine";
+import { canSpeakOnDevice, onDeviceVoices, recognizeInBrowser, record, speakPhrase, speakText, stopSpeaking, useDeviceVoices, VoiceError, type MicError, type Recording } from "./voice-engine";
 
 /** Whether this language can be heard here: through our server, or a voice on the device. */
 export function useCanSpeak(lang: LangCode): boolean {
@@ -17,6 +17,14 @@ export function useCanSpeak(lang: LangCode): boolean {
   const prefs = usePrefs();
   const onDevice = useSyncExternalStore(onDeviceVoices, () => canSpeakOnDevice(lang), () => false);
   return prefs.audio && (caps.voice || onDevice);
+}
+
+/** The same question for text that mixes several languages. */
+export function useSpeakable(): (lang: LangCode) => boolean {
+  const { caps } = useApp();
+  const { audio } = usePrefs();
+  const ready = useDeviceVoices();
+  return (lang) => audio && (caps.voice || (ready && canSpeakOnDevice(lang)));
 }
 
 export function AudioNotice({ lang }: { lang: LangCode }) {
@@ -29,7 +37,7 @@ export function AudioNotice({ lang }: { lang: LangCode }) {
   if (!audio) return null;
   return (
     <div className="audio-notice">
-      {!caps.voice && <p className="hint">{can ? t("deviceVoice") : t("noVoice", { language: name(lang) })}</p>}
+      {!caps.voice && <p className="hint">{can ? t("deviceVoice") : <>{t("noVoice", { language: name(lang) })} {voices("browser")}</>}</p>}
       {can && <Link className="btn small" href="/voices"><AudioLines aria-hidden />{voices("change")}</Link>}
     </div>
   );

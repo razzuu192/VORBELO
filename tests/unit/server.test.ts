@@ -111,6 +111,6 @@ describe("AI teacher", () => {
     expect(c).not.toMatch(/@|user id|email/i);
   });
   it("is told to be honest about being an AI, about doubt and about danger", () => {
-    for (const rule of ["You are an AI system", "If you are not sure, say so", "112", "Never shame", "never claim to judge the learner's pronunciation"]) expect(INSTRUCTIONS).toContain(rule);
+    for (const rule of ["You are an AI system", "If you are not sure, say so", "112", "Never shame", "never claim to judge the learner's pronunciation", "Do not write how it sounds"]) expect(INSTRUCTIONS).toContain(rule);
   });
 });
