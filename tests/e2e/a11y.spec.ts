@@ -24,6 +24,12 @@ for (const [locale, colorScheme] of [["en", "light"], ["ro", "dark"], ["ar", "li
   });
 }
 
+test("the Romanian videos page has no detectable problems", async ({ page }) => {
+  await page.goto("/ro/videos", { waitUntil: "networkidle" });
+  await page.locator("summary").first().click();
+  expect(await scan(page)).toEqual([]);
+});
+
 test("exercises and dialogs have no detectable problems", async ({ page }) => {
   await page.goto("/en/learn/es/greetings");
   await page.getByRole("button", { name: "Start the exercises" }).click();

@@ -9,6 +9,7 @@ import { InterfaceLanguage } from "./language-settings";
 import { Mascot } from "./playful";
 import { progressStore, useHydrated, useProgress } from "./store";
 import { LanguagePicker } from "./ui";
+import { VideoTeaser } from "./videos";
 import { Welcome } from "./welcome";
 
 export function chooseCourse(lang: LangCode) {
@@ -42,6 +43,7 @@ function Start() {
         <h2 id="choose">{t("choose")}</h2>
         <LanguagePicker label={t("choose")} exclude={locale} value={hydrated ? course.lang : null} onPick={(l) => { chooseCourse(l); router.push(`/learn/${l}`); }} />
       </section>
+      {locale === "ro" && <VideoTeaser />}
       <section className="promises">
         {([["p1t", "p1"], ["p2t", "p2"], ["p3t", "p3"]] as const).map(([h, p]) => (
           <div key={h}><h2>{t(h)}</h2><p>{t(p)}</p></div>

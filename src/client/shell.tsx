@@ -1,7 +1,7 @@
 "use client";
 
-import { AudioLines, BookOpen, ChartNoAxesColumn, Dumbbell, HeartHandshake, MessagesSquare, Settings, Zap } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { AudioLines, BookOpen, ChartNoAxesColumn, Dumbbell, HeartHandshake, MessagesSquare, Settings, SquarePlay, Zap } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
 import { useEffect, type ReactNode } from "react";
 import { Link, usePathname } from "@/i18n/navigation";
 import { useApp } from "./app-context";
@@ -28,6 +28,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const t = useTranslations("nav");
   const rewards = useTranslations("rewards");
   const voices = useTranslations("voices");
+  const locale = useLocale();
   const path = usePathname();
   const { user, welcomed } = useApp();
   // The sign-in screen stands alone. Every other address opens directly.
@@ -45,6 +46,7 @@ export function Shell({ children }: { children: ReactNode }) {
             ))}
             {/* Five tabs fit on a phone; there the level strip and the footer carry these links. */}
             <li className="wide-only"><Link href="/voices" aria-current={current("/voices")}><AudioLines aria-hidden /><span>{voices("title")}</span></Link></li>
+            {locale === "ro" && <li className="wide-only"><Link href="/videos" aria-current={current("/videos")}><SquarePlay aria-hidden /><span>Videoclipuri</span></Link></li>}
             <li className="wide-only"><Link href="/boosts" aria-current={current("/boosts")}><Zap aria-hidden /><span>{rewards("title")}</span></Link></li>
             <li className="wide-only"><Link href="/support" aria-current={current("/support")}><HeartHandshake aria-hidden /><span>{t("support")}</span></Link></li>
           </ul>

@@ -243,6 +243,28 @@ test.describe("pages", () => {
     await expect(page.locator("main [lang=en]").first()).toBeVisible();
   });
 
+  test("videos play one at a time, on the Romanian site only", async ({ page }) => {
+    await seed(page);
+    await page.goto("/ro");
+    await page.getByRole("link", { name: "Vezi toate videoclipurile" }).click();
+    await expect(page.locator("video")).toHaveCount(10);
+    const broken = await page.evaluate(async () => {
+      const urls = [...document.querySelectorAll("video")].flatMap((v) => [v.src, v.poster]);
+      return (await Promise.all(urls.map(async (u) => ((await fetch(u, { method: "HEAD" })).ok ? "" : u)))).filter(Boolean);
+    });
+    expect(broken).toEqual([]);
+    const play = (n: number) => page.locator("video").nth(n).evaluate((v: HTMLVideoElement) => v.play());
+    const paused = (n: number) => page.locator("video").nth(n).evaluate((v: HTMLVideoElement) => v.paused);
+    await play(0);
+    expect(await paused(0)).toBe(false);
+    await play(1);
+    await expect.poll(() => paused(0)).toBe(true);
+    expect(await paused(1)).toBe(false);
+    await page.goto("/en/videos");
+    await expect(page).toHaveURL(/\/en$/);
+    await expect(page.getByRole("link", { name: "Videoclipuri" })).toHaveCount(0);
+  });
+
   test("unknown addresses give a helpful 404", async ({ page }) => {
     for (const path of ["/en/nope", "/en/learn/xx", "/en/learn/es/nope", "/en/practice/nope", "/en/legal/nope", "/en/learn/en"]) {
       const res = await page.goto(path);
@@ -266,7 +288,7 @@ test.describe("pages", () => {
 
   test("phone layout: bottom bar works and nothing overflows", async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 640 });
-    for (const path of ["/de", "/de/learn/ru", "/de/learn/ru/introductions", "/de/settings", "/de/boosts", "/de/voices", "/ru/voices", "/pl/boosts", "/ro/progress", "/ar/learn/ko/cafe", "/ru/account", "/en/legal/licenses"]) {
+    for (const path of ["/de", "/de/learn/ru", "/de/learn/ru/introductions", "/de/settings", "/de/boosts", "/ro", "/ro/videos", "/de/voices", "/ru/voices", "/pl/boosts", "/ro/progress", "/ar/learn/ko/cafe", "/ru/account", "/en/legal/licenses"]) {
       await page.goto(path, { waitUntil: "networkidle" });
       await page.evaluate(() => document.fonts.ready);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), path).toBeLessThanOrEqual(0);
