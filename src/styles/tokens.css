@@ -1,0 +1,47 @@
+/* Vorbelo design tokens. Cobalt ink on cool paper, with a marigold for progress. */
+:root {
+  color-scheme: light;
+  --paper: #f3f5fb;
+  --surface: #ffffff;
+  --sunken: #e6eaf6;
+  --ink: #14172b;
+  --ink-2: #4b5170;
+  --line: #cdd3e6;
+  --line-strong: #7c84a6;
+  --primary: #2438c9;
+  --primary-hover: #1a2a9f;
+  --primary-soft: #dfe4ff;
+  --on-primary: #ffffff;
+  --link: #2438c9;
+  --sun: #ffb627;
+  --good: #0b6b46;
+  --good-soft: #d9f3e6;
+  --bad: #a82a22;
+  --bad-soft: #fde4e1;
+  --try: #744600;
+  --try-soft: #ffefc9;
+  --focus: #14172b;
+
+  --font-display: "Bricolage Grotesque Variable", "Onest Variable", system-ui, sans-serif;
+  --font-body: "Onest Variable", system-ui, "Segoe UI", "Noto Sans", "Hiragino Sans", "Yu Gothic UI", "Malgun Gothic", "Microsoft YaHei", sans-serif;
+
+  --s1: 0.25rem; --s2: 0.5rem; --s3: 0.75rem; --s4: 1rem; --s5: 1.5rem; --s6: 2.25rem; --s7: 3.5rem;
+  --r1: 0.75rem; --r2: 1.25rem;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #10121f; --surface: #1a1d30; --sunken: #262a42; --ink: #eef0fb; --ink-2: #b3b9d6;
+  --line: #343953; --line-strong: #7f87ad; --primary: #8c9bff; --primary-hover: #a9b4ff; --primary-soft: #2a3266;
+  --on-primary: #10121f; --link: #a9b4ff; --sun: #ffc24d; --good: #7fdcb0; --good-soft: #14392b;
+  --bad: #ffaaa2; --bad-soft: #4a1f1d; --try: #ffd88f; --try-soft: #43330d; --focus: #ffffff;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --paper: #10121f; --surface: #1a1d30; --sunken: #262a42; --ink: #eef0fb; --ink-2: #b3b9d6;
+    --line: #343953; --line-strong: #7f87ad; --primary: #8c9bff; --primary-hover: #a9b4ff; --primary-soft: #2a3266;
+    --on-primary: #10121f; --link: #a9b4ff; --sun: #ffc24d; --good: #7fdcb0; --good-soft: #14392b;
+    --bad: #ffaaa2; --bad-soft: #4a1f1d; --try: #ffd88f; --try-soft: #43330d; --focus: #ffffff;
+  }
+}

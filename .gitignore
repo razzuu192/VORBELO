@@ -1,0 +1,17 @@
+node_modules/
+.next/
+.data*/
+.env
+.env.*
+!.env.example
+*.tsbuildinfo
+next-env.d.ts
+test-results/
+playwright-report/
+
+# Kept on the owner's computer only: working notes and social media material
+/docs/compliance/
+/docs/LAUNCH-GATE.md
+/docs/ROADMAP.md
+/design/video/
+/design/social/
